@@ -1,0 +1,187 @@
+#include<iostream>
+#include<fstream>
+#include<iomanip>
+#include<cstring>
+using namespace std;
+
+class Student
+{
+    int roll;
+    char name[50];
+    char course[30];
+    float gpa;
+
+public:
+    //function to input data
+    void getdata()
+    {
+        cout<<"\nEnter Roll No: ";
+        cin>>roll;
+        cin.ignore(); //to clear buffer
+        cout<<"Enter Name: ";
+        cin.getline(name,50);
+        cout<<"Enter Course: ";
+        cin.getline(course,30);
+        cout<<"Enter GPA: ";
+        cin>>gpa;
+    }
+
+    //function to display data
+    void showdata()
+    {
+        cout<<left<<setw(10)<<roll
+            <<setw(20)<<name
+            <<setw(15)<<course
+            <<setw(6)<<gpa<<endl;
+    }
+
+    int getroll()
+    {
+        return roll;
+    }
+};
+
+void add();
+void display();
+void search();
+void update();
+void del();
+
+int main()
+{
+    int ch;
+    do
+    {
+        cout<<"\n===============================";
+        cout<<"\n STUDENT MANAGEMENT SYSTEM";
+        cout<<"\n===============================";
+        cout<<"\n1. Add Student";
+        cout<<"\n2. Display All Students";
+        cout<<"\n3. Search Student";
+        cout<<"\n4. Update Student";
+        cout<<"\n5. Delete Student";
+        cout<<"\n6. Exit";
+        cout<<"\n===============================";
+        cout<<"\nEnter your choice: ";
+        cin>>ch;
+
+        switch(ch)
+        {
+            case 1: add(); break;
+            case 2: display(); break;
+            case 3: search(); break;
+            case 4: update(); break;
+            case 5: del(); break;
+            case 6: cout<<"\nThank You!!!"; break;
+            default: cout<<"\nWrong Choice!!!";
+        }
+    }while(ch!=6);
+
+    return 0;
+}
+
+//function to add student
+void add()
+{
+    Student s;
+    ofstream fout("student.dat",ios::app|ios::binary);
+    s.getdata();
+    fout.write((char*)&s,sizeof(s));
+    fout.close();
+    cout<<"\nRecord Added Successfully";
+}
+
+//function to display all
+void display()
+{
+    Student s;
+    ifstream fin("student.dat",ios::binary);
+    if(!fin)
+    {
+        cout<<"\nFile not found";
+        return;
+    }
+    cout<<"\n"<<left<<setw(10)<<"RollNo"<<setw(20)<<"Name"<<setw(15)<<"Course"<<setw(6)<<"GPA";
+    cout<<"\n--------------------------------------------------";
+    while(fin.read((char*)&s,sizeof(s)))
+    {
+        s.showdata();
+    }
+    fin.close();
+}
+
+//function to search
+void search()
+{
+    Student s;
+    int r,flag=0;
+    ifstream fin("student.dat",ios::binary);
+    cout<<"\nEnter Roll No to Search: ";
+    cin>>r;
+    while(fin.read((char*)&s,sizeof(s)))
+    {
+        if(s.getroll()==r)
+        {
+            cout<<"\nRecord Found:";
+            cout<<"\n"<<left<<setw(10)<<"RollNo"<<setw(20)<<"Name"<<setw(15)<<"Course"<<setw(6)<<"GPA";
+            cout<<"\n--------------------------------------------------";
+            s.showdata();
+            flag=1;
+        }
+    }
+    if(flag==0)
+        cout<<"\nRecord Not Found";
+    fin.close();
+}
+
+//function to update
+void update()
+{
+    Student s;
+    int r,flag=0;
+    fstream fio("student.dat",ios::in|ios::out|ios::binary);
+    cout<<"\nEnter Roll No to Update: ";
+    cin>>r;
+    while(fio.read((char*)&s,sizeof(s)))
+    {
+        if(s.getroll()==r)
+        {
+            cout<<"\nEnter New Details:";
+            s.getdata();
+            int pos = -1*sizeof(s);
+            fio.seekp(pos,ios::cur);
+            fio.write((char*)&s,sizeof(s));
+            cout<<"\nRecord Updated";
+            flag=1;
+        }
+    }
+    if(flag==0)
+        cout<<"\nRecord Not Found";
+    fio.close();
+}
+
+//function to delete
+void del()
+{
+    Student s;
+    int r,flag=0;
+    ifstream fin("student.dat",ios::binary);
+    ofstream fout("temp.dat",ios::binary);
+    cout<<"\nEnter Roll No to Delete: ";
+    cin>>r;
+    while(fin.read((char*)&s,sizeof(s)))
+    {
+        if(s.getroll()==r)
+            flag=1;
+        else
+            fout.write((char*)&s,sizeof(s));
+    }
+    fin.close();
+    fout.close();
+    remove("student.dat");
+    rename("temp.dat","student.dat");
+    if(flag==1)
+        cout<<"\nRecord Deleted";
+    else
+        cout<<"\nRecord Not Found";
+}
